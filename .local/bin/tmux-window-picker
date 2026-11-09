@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+# Pick a window across all sessions and jump to its first pane.
+# Format: "<label>\t<session>:<window_index>"
+target=$(
+    tmux list-windows -a -F "#{session_name}:#{window_index} #{window_name}$(printf '\t')#{session_name}:#{window_index}" |
+        fzf --height 100% --reverse --header 'Switch to window' \
+            --delimiter=$'\t' --with-nth=1 |
+        cut -f2
+)
+
+[ -z "$target" ] && exit 0
+
+first_pane=$(tmux show-options -gv pane-base-index 2>/dev/null || echo 0)
+
+tmux select-window -t "$target" \; select-pane -t "${target}.${first_pane}" &&
+    tmux switch-client -t "$target"
