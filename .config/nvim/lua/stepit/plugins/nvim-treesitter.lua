@@ -77,6 +77,22 @@ return {
 			end
 			local pending = {}
 
+			---Start highlighting once `lang` is loadable, retrying while a parser is still
+			---being compiled. A plugin may ship its own grammar and install it well after
+			---`FileType` has fired (ipynb.nvim does exactly that).
+			local function start_highlight(buf, lang, retries)
+				if not vim.api.nvim_buf_is_valid(buf) then
+					return
+				end
+				if pcall(vim.treesitter.language.inspect, lang) then
+					pcall(vim.treesitter.start, buf, lang)
+				elseif retries > 0 then
+					vim.defer_fn(function()
+						start_highlight(buf, lang, retries - 1)
+					end, 300)
+				end
+			end
+
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("stepit_treesitter", { clear = true }),
 				callback = function(args)
@@ -88,17 +104,17 @@ return {
 						pcall(vim.treesitter.start, args.buf, lang)
 						return
 					end
-					if not available[lang] or pending[lang] then
+					if available[lang] and not pending[lang] then
+						pending[lang] = true
+						ts.install(lang):await(function()
+							vim.schedule(function()
+								start_highlight(args.buf, lang, 0)
+							end)
+						end)
 						return
 					end
-					pending[lang] = true
-					ts.install(lang):await(function()
-						vim.schedule(function()
-							if vim.api.nvim_buf_is_valid(args.buf) then
-								pcall(vim.treesitter.start, args.buf, lang)
-							end
-						end)
-					end)
+					-- Not ours to install: another plugin may be compiling it right now.
+					start_highlight(args.buf, lang, 20)
 				end,
 			})
 		end,

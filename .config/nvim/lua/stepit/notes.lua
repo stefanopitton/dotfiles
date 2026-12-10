@@ -236,7 +236,15 @@ local function tag_selector(available_tags, on_confirm)
 		on_confirm(selected_tags)
 	end
 
-	local function open_picker()
+	local open_picker
+
+	-- Reopen after the closing fzf terminal has consumed its queued insert-mode
+	-- keystroke; otherwise it bleeds through as a literal "i" in the next query.
+	local function reopen_picker()
+		vim.defer_fn(open_picker, 50)
+	end
+
+	function open_picker()
 		-- Build items list excluding already selected tags
 		local items = {}
 		for _, tag in ipairs(available_tags) do
@@ -262,7 +270,7 @@ local function tag_selector(available_tags, on_confirm)
 					if not vim.tbl_contains(selected_tags, choice) then
 						table.insert(selected_tags, choice)
 					end
-					vim.schedule(open_picker)
+					reopen_picker()
 				end,
 				["ctrl-n"] = function(_, opts)
 					local query = opts.last_query or ""
@@ -272,7 +280,7 @@ local function tag_selector(available_tags, on_confirm)
 							table.insert(selected_tags, tag)
 						end
 					end
-					vim.schedule(open_picker)
+					reopen_picker()
 				end,
 				["ctrl-d"] = function()
 					finish()

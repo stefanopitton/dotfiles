@@ -156,7 +156,10 @@ for level, icon in pairs(diagnostic_icons) do
 end
 
 -- Enable LSP servers.
-vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
+-- `FileType` is in the list because notebooks never fire `BufReadPre`: ipynb.nvim
+-- loads them through a `BufReadCmd`, which suppresses the normal read events. The
+-- LSP shadow buffer then came up with no server enabled at all.
+vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile", "FileType" }, {
 	once = true,
 	callback = function()
 		local servers = vim.iter(vim.api.nvim_get_runtime_file("lsp/*.lua", true))
