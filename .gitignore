@@ -1,4 +1,4 @@
-# Software fodlers
+# Software folders
 **/raycast/*
 **/gh/*
 **/cache/*
@@ -12,6 +12,8 @@
 **/*-test-*/*
 **/github-copilot/*
 **/qBittorrent/*
+**/cagent/*
+**/mlflow/*
 
 # Zsh stuff
 .zsh_sessions/
