@@ -1,5 +1,4 @@
-# Source aliases and env
-source "$HOME/.env"
+# This file is sourced every time a terminal is opened.
 [[ -f "$HOME/.secrets" ]] && source "$HOME/.secrets"
 source "$HOME/.aliases"
 
@@ -43,6 +42,7 @@ function _fn_widget() {
 zle -N _fn_widget
 bindkey '^G' _fn_widget
 
+mkdir -p "$XDG_CACHE_HOME/zsh"
 export HISTFILE="$XDG_CACHE_HOME/zsh/.zhistory"
 # Maximum events for internal history buffer in memory.
 export HISTSIZE=10000
@@ -169,8 +169,6 @@ npm() {
 npx() {
     nvm use default >/dev/null; npx "$@" 
 }
-
-export PATH="$PATH:/Users/stepit/.sp1/bin"
 
 eval "$(zoxide init zsh)"
 
