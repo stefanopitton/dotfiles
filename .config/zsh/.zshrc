@@ -3,23 +3,47 @@ source "$HOME/.env"
 source "$HOME/.aliases"
 source "$HOME/.cargo/env"
 
-# Source functions
-# source "$HOME/.config/scripts/main.sh"
-
-SCRIPT_DIR="$HOME/.config/scripts"
-if [[ -d "$SCRIPT_DIR" ]]; then
-	for script in $SCRIPT_DIR/*.sh; do
-		[[ -f "$script" ]] && source "$script"
-	done
+# Source zsh functions
+FN_DIR="$HOME/.config/zsh/functions"
+if [[ -d "$FN_DIR" ]]; then
+    for f in "$FN_DIR"/*.zsh(N); do
+        source "$f"
+    done
 fi
 
-# source "$HOME/.config/scripts/vim-fuzzy.sh"
-# source "$HOME/.config/scripts/cd-old-dirs.sh"
-# source "$HOME/.config/scripts/delete-branches.sh"
-# source "$HOME/.config/scripts/cd-work.sh"
-# source "$HOME/.config/scripts/pr-checkout.sh"
+# Fuzzy-find one of the functions in $FN_DIR and print its name.
+function _fn_pick() {
+    local f
+    for f in "$FN_DIR"/*.zsh(N); do
+        f=${f:t}                     # basename
+        print -r -- "${f%.zsh}"
+    done | fzf --prompt='fn> ' --preview="cat '$FN_DIR'/{}.zsh"
+}
 
-# File to store history.
+# Pick a function with fzf and run it.
+function fn() {
+    local name
+    name=$(_fn_pick)
+    [[ -n $name ]] || return 0
+    print -s -- "$name"              # add the selected fn to history
+    "$name"
+}
+
+# Ctrl+G: pick a function and run it as if typed.
+function _fn_widget() {
+    local name
+    name=$(_fn_pick)
+    if [[ -n $name ]]; then
+        BUFFER=$name
+        zle accept-line
+    else
+        zle reset-prompt
+    fi
+}
+zle -N _fn_widget
+bindkey '^G' _fn_widget
+
+
 
 export HISTFILE="$XDG_CACHE_HOME/zsh/.zhistory"
 # Maximum events for internal history buffer in memory.
