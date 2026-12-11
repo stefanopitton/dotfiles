@@ -1,5 +1,6 @@
 # Source aliases and env
 source "$HOME/.env"
+[[ -f "$HOME/.secrets" ]] && source "$HOME/.secrets"
 source "$HOME/.aliases"
 
 # Source zsh functions
@@ -114,7 +115,20 @@ export FZF_DEFAULT_OPTS="--height=40% \
 --prompt='  '"
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 bindkey '^E' fzf-cd-widget
-source "$HOME/.config/zsh/fzf-flow-eclipse.sh"
+# Flow colorscheme https://github.com/0xstepit/flow.nvim
+export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS \
+--color=bg+:#141a1f \
+--color=fg:#b3c1cc \
+--color=fg+:#b3c1cc \
+--color=hl:#52697a \
+--color=hl+:#52697a \
+--color=border:#3d4f5c \
+--color=info:#8cb9d9 \
+--color=marker:#ac8cd9 \
+--color=pointer:#ff007b \
+--color=prompt:#ff007b \
+--color=spinner:#ff007b \
+--color=header:#8c93d9"
 
 bindkey -M emacs '\ec' fzf-cd-widget
 bindkey -M vicmd '\ec' fzf-cd-widget
