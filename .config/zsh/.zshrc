@@ -1,7 +1,6 @@
 # Source aliases and env
 source "$HOME/.env"
 source "$HOME/.aliases"
-source "$HOME/.cargo/env"
 
 # Source zsh functions
 FN_DIR="$HOME/.config/zsh/functions"
@@ -42,8 +41,6 @@ function _fn_widget() {
 }
 zle -N _fn_widget
 bindkey '^G' _fn_widget
-
-
 
 export HISTFILE="$XDG_CACHE_HOME/zsh/.zhistory"
 # Maximum events for internal history buffer in memory.
