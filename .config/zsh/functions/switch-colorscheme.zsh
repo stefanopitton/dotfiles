@@ -51,5 +51,4 @@ function switch-colorscheme() {
     if tmux info &>/dev/null; then
         tmux source-file "$tmux_config"
     fi
-    return 1
 }
