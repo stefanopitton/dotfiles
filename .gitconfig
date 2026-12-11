@@ -2,8 +2,9 @@
 	name = stepit
 	email = stefanofrancesco.pitton@gmail.com
 	signingkey = F9C51037B20ABF13
-[includeIf "gitdir:~/Repositories/Blockchain/Noble/"]
-    path = ~/Repositories/Blockchain/Noble/.gitconfig
+# If you want to use another config file for a specific folder:
+#[includeIf "gitdir:~/Repositories/Folder/"]
+#    path = ~/Repositories/Folder/.gitconfig
 [branch]
 	sort = -committerdate
 [column]
