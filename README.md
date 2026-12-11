@@ -39,6 +39,24 @@ by git.
 Please, remember that every time a new file is added in this project, the installation
 script has to be executed again.
 
+### Secrets
+
+Secrets are not tracked by any file, like the `.env` one for example,
+and are all contained in a secret folder with `600` permission.
+To ensure that no secrets are unintentionally committed:
+
+1. Install the [gitleaks](https://github.com/gitleaks/gitleaks).
+
+1. Create a git pre-commit hook:
+
+   ```sh
+   touch .git/hooks/pre-commit
+   echo "!/bin/sh " >> .git/hooks/pre-commit
+   echo "exec gitleaks git --pre-commit --staged --redact -v" >> .git/hooks/pre-commit
+   ```
+
+1. Make the hook executable `chmod +x .git/hooks/pre-commit`.
+
 ## Acknowledgments
 
 This project has been inspired by various sources in the open-source community.
