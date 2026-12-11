@@ -1,4 +1,8 @@
+config-version = 2
+
 start-at-login = true
+
+auto-reload-config = true
 
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
@@ -23,39 +27,27 @@ outer.right = 15
 
 # Automatic app placing
 [[on-window-detected]]
-if.app-name-regex-substring = 'docker'
+if = 'test %{app-name} ~= docker'
 run = ['move-node-to-workspace D']
 
 [[on-window-detected]]
-if.app-id = 'com.spotify.client'
+if = 'test %{app-bundle-id} = com.spotify.client'
 run = ['move-node-to-workspace 2']
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'mail'
+if = 'test %{app-name} ~= mail'
 run = ['move-node-to-workspace 5']
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'calendar'
+if = 'test %{app-name} ~= calendar'
 run = ['move-node-to-workspace 5']
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'notion'
-run = ['move-node-to-workspace N']
-
-[[on-window-detected]]
-if.app-name-regex-substring = 'obsidian'
-run = ['move-node-to-workspace N']
-
-[[on-window-detected]]
-if.app-name-regex-substring = 'linear'
-run = ['move-node-to-workspace L']
-
-[[on-window-detected]]
-if.app-name-regex-substring = 'zotero'
+if = 'test %{app-name} ~= zotero'
 run = ['move-node-to-workspace Z']
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'bitwarden'
+if = 'test %{app-name} ~= bitwarden'
 run = 'layout floating'
 
 # -------------------------------------------------------------------------------------------------
