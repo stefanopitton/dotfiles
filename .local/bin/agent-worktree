@@ -1,0 +1,29 @@
+#!/bin/sh
+#
+#
+# agent-worktree.sh — Create worktrees and branches in a structured way for agents.
+#
+# Example:
+#   agent-worktree.sh
+#
+# Author: Stefano Francesco Pitton <stefanofrancesco.pitton at gmail.com>
+# License: MIT
+
+set -eu                                   # exit with any error (-e) and unset vars are error (-u)
+name="${1:?usage: agent-worktree <name>}" # is the first aergument is not passed (1:?) print usage
+case "$name" in "" | .* | *[!A-Za-z0-9._-]*)
+    echo "invalid name" >&2 # print to stderr if invalid name
+    exit 1
+    ;;
+esac
+
+common="$(git rev-parse --path-format=absolute --git-common-dir)"
+repo="$(basename "$(dirname "$common")")"
+dir="$(dirname "$common")/../agent-worktrees/$repo-$name"
+
+git config extensions.worktreeConfig true
+git worktree add "$dir" -b "agent/$name"
+git -C "$dir" config --worktree user.name "Coding Agent"
+git -C "$dir" config --worktree user.email "stefanofrancesco.pitton+agent@gmail.com"
+git -C "$dir" config --worktree commit.gpgsign false
+echo "$dir"
