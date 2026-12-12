@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-# alias v='NVIM_APPNAME=nvim-new nvim'
 alias v='nvim'
 
 # Tmux aliases.
@@ -41,8 +40,6 @@ alias cdv='cd "$DOTFILES"/.config/nvim'
 alias cdd='cd "$DOTFILES"'
 alias cdn='cd "$KNOWLEDGE_BASE"'
 alias cdw='cd "$WORK"'
-alias cdb='cd "$BLOCKCHAIN"'
-alias cdc='cd "$CHAINS"'
 
 # sourcing
 alias sz='source "$ZDOTDIR"/.zshrc'
