@@ -109,7 +109,15 @@ local virtual_text_config = {
 	end,
 }
 
+local sign_text, sign_hl = {}, {}
+for level, icon in pairs(diagnostic_icons) do
+	local severity = vim.diagnostic.severity[level:upper()]
+	sign_text[severity] = icon
+	sign_hl[severity] = "DiagnosticSign" .. level:sub(1, 1):upper() .. level:sub(2)
+end
+
 vim.diagnostic.config({
+	signs = { text = sign_text, numhl = sign_hl },
 	virtual_text = virtual_text_config,
 	-- virtual_lines = {
 	-- 	current_line = true,
@@ -149,11 +157,6 @@ vim.api.nvim_create_user_command("DiagnosticToggleVirtualText", function()
 		vim.notify("Diagnostic virtual text enabled", vim.log.levels.INFO)
 	end
 end, { desc = "Toggle diagnostic virtual text" })
-
-for level, icon in pairs(diagnostic_icons) do
-	local hl = "DiagnosticSign" .. level:sub(1, 1):upper() .. level:sub(2)
-	vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
-end
 
 -- Enable LSP servers.
 -- `FileType` is in the list because notebooks never fire `BufReadPre`: ipynb.nvim

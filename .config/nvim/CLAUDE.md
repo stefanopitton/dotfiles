@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a personal Neovim configuration written in Lua, using lazy.nvim as the plugin manager. The configuration emphasizes custom implementations over pre-built solutions (custom statusline, winbar, tabline, and notes management system).
+This is a personal Neovim configuration written in Lua, using the built-in `vim.pack` as the plugin manager (requires Neovim 0.12+). The configuration emphasizes custom implementations over pre-built solutions (custom statusline, winbar, tabline, and notes management system).
 
 ## Architecture
 
@@ -22,7 +22,9 @@ The configuration loads in this specific order (see `lua/stepit/init.lua`):
 8. `stepit.tabline` - Custom tabline implementation
 9. `stepit.statusline` - Custom statusline implementation
 10. `stepit.filetype` - Custom filetype detection
-11. `lazy.setup()` - Plugins loaded from `lua/stepit/plugins/`
+11. `stepit.custom` - Custom filetype helpers
+12. `stepit.plugins` - `vim.pack.add()` and plugin setup
+13. ui2 - the built-in message and cmdline UI (`vim._core.ui2`, experimental)
 
 ### LSP Architecture
 
@@ -58,10 +60,13 @@ A custom Zettelkasten-style note management system (`lua/stepit/notes.lua`) with
 
 ### Plugin Organization
 
-Plugins are organized as individual files in `lua/stepit/plugins/`:
+Plugins are managed by `vim.pack`:
 
-- Each plugin file returns a lazy.nvim spec table
-- The main init loads all plugins via `{ import = "stepit.plugins" }`
+- `lua/stepit/plugins/init.lua` holds the single `vim.pack.add()` list, build hooks (`PackChanged`), and the ordered list of config modules to require
+- Each other file in `lua/stepit/plugins/` is plain setup code plus its keymaps (no lazy-loading spec)
+- `nvim-pack-lock.json` pins revisions
+- `flow.nvim` and `jupytext.nvim` are loaded from `~/Repositories/projects/` via `runtimepath`
+- A plugin whose `setup` needs its `plugin/` script must call `vim.cmd.packadd()` first (see `diffview.lua`)
 - Key plugins:
   - **blink.cmp**: Completion (with LuaSnip integration)
   - **fzf-lua**: Fuzzy finder (preferred over Telescope)
@@ -92,12 +97,10 @@ Or reload Neovim entirely.
 
 ### Managing Plugins
 
-Lazy.nvim commands:
-
 ```
-:Lazy
-:Lazy update
-:Lazy clean
+:lua vim.pack.update()          " review, then :write to apply or :quit to discard
+:lua vim.pack.del({ "name" })   " after removing it from the add() list
+:checkhealth vim.pack
 ```
 
 ### LSP Development

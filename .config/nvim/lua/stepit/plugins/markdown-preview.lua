@@ -1,21 +1,14 @@
-return {
-	{
-		"iamcco/markdown-preview.nvim",
-		ft = "markdown",
-		init = function()
-			vim.g.mkdp_auto_close = 0
-		end,
-		build = function()
-			require("lazy").load({ plugins = { "markdown-preview.nvim" } })
-			vim.fn["mkdp#util#install"]()
-		end,
-		keys = {
-			{
-				"<leader>mp",
-				ft = "markdown",
-				"<cmd>MarkdownPreviewToggle<cr>",
-				desc = "Markdown Preview",
-			},
-		},
-	},
-}
+vim.g.mkdp_auto_close = 0
+
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("stepit/markdown_preview", { clear = true }),
+	pattern = "markdown",
+	callback = function(args)
+		vim.keymap.set(
+			"n",
+			"<leader>mp",
+			"<cmd>MarkdownPreviewToggle<cr>",
+			{ buffer = args.buf, desc = "Markdown Preview" }
+		)
+	end,
+})

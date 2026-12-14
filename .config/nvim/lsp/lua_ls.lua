@@ -2,7 +2,7 @@
 return {
 	cmd = { "lua-language-server" },
 	filetypes = { "lua" },
-	root_markers = { ".luarc.json", ".luarc.jsonc", "lazy-lock.json", ".git" },
+	root_markers = { ".luarc.json", ".luarc.jsonc", "nvim-pack-lock.json", ".git" },
 	settings = {
 		Lua = {
 			completion = { callSnippet = "Replace" },
