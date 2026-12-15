@@ -105,3 +105,16 @@ set("n", "<leader>ti", function()
 	end
 	vim.notify("Image float: " .. (config.float and "on" or "off"), vim.log.levels.INFO)
 end, { desc = "Toggle image float" })
+
+local function copy(expr, label)
+	return function()
+		local v = vim.fn.expand(expr)
+		vim.fn.setreg("+", v)
+		vim.notify(label .. ": " .. v)
+	end
+end
+
+vim.keymap.set("n", "<leader>fp", copy("%:p", "Full path"))
+vim.keymap.set("n", "<leader>fr", copy("%:.", "Relative path"))
+vim.keymap.set("n", "<leader>fn", copy("%:t", "Filename"))
+vim.keymap.set("n", "<leader>fd", copy("%:p:h", "Directory"))
