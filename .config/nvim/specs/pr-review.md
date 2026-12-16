@@ -19,28 +19,28 @@ Replace `diffview.nvim` with `esmuellert/codediff.nvim`, then add PR keymaps.
 Same keymaps as before. One change in behavior: `<leader>gd` picks the ref
 from a list of local and remote branches (`vim.g.ref_branch` first) instead
 of asking to type it.
+It diffs the merge base of that ref (`<ref>...`) against the working tree.
 
 | Key          | Before                             | After                  |
 | ------------ | ---------------------------------- | ---------------------- |
-| `<leader>gd` | `DiffviewOpen <ref>`               | `CodeDiff <ref>`       |
+| `<leader>gd` | `DiffviewOpen <ref>`               | `CodeDiff <ref>...`    |
 | `<leader>gh` | `DiffviewFileHistory`              | `CodeDiff history`     |
 | `<leader>gf` | `DiffviewFileHistory % --follow`   | `CodeDiff history %`   |
 | `<leader>gc` | `DiffviewClose`                    | close the CodeDiff tab |
 
 ### Step 2: PR keymaps
 
-- `<leader>gpd`: whole PR, `CodeDiff origin/<base>...` (merge base vs working
+- `<leader>pd`: whole PR, `CodeDiff origin/<base>...` (merge base vs working
   tree, so LSP works on the new side).
-- `<leader>gpc`: commit by commit,
+- `<leader>pc`: commit by commit,
   `CodeDiff history origin/<base>..HEAD --reverse`.
 - `<base>` comes from `gh pr view --json baseRefName`; fetch it first.
 - Both assume the PR is checked out (`gh pr checkout <n>`).
-- To decide: also offer `CodeDiff pr <n>`, which needs no checkout.
-- To decide: make `<leader>gd` use `<ref>...` too.
+- Not included for now: `CodeDiff pr <n>`, which needs no checkout.
 
 ### Step 3: PR picker
 
-`<leader>gpl` lists the open PRs of the current repository, to discover what
+`<leader>pl` lists the open PRs of the current repository, to discover what
 is available to review.
 
 - A small `fzf-lua` picker over `gh pr list --json`, no new plugin.
