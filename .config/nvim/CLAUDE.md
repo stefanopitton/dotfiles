@@ -66,7 +66,7 @@ Plugins are managed by `vim.pack`:
 - Each other file in `lua/stepit/plugins/` is plain setup code plus its keymaps (no lazy-loading spec)
 - `nvim-pack-lock.json` pins revisions
 - `flow.nvim` and `jupytext.nvim` are loaded from `~/Repositories/projects/` via `runtimepath`
-- A plugin whose `setup` needs its `plugin/` script must call `vim.cmd.packadd()` first (see `diffview.lua`)
+- A plugin whose `setup` needs its `plugin/` script must call `vim.cmd.packadd()` first
 - Key plugins:
   - **blink.cmp**: Completion (with LuaSnip integration)
   - **fzf-lua**: Fuzzy finder (preferred over Telescope)

@@ -46,7 +46,7 @@ vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
 vim.api.nvim_create_autocmd({ "WinLeave" }, {
 	desc = "remove cursorline and colorcolumn except for exluded files",
 	callback = function()
-		local exc = { "DiffviewFileHistory", "DiffviewFiles" }
+		local exc = { "codediff-history", "codediff-explorer" }
 
 		local remove = true
 

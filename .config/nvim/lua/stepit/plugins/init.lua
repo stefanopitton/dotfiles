@@ -66,7 +66,7 @@ vim.pack.add({
 
 	-- Git and Rust.
 	gh("lewis6991/gitsigns.nvim"),
-	gh("sindrets/diffview.nvim"),
+	gh("esmuellert/codediff.nvim"),
 	gh("tpope/vim-fugitive"),
 	gh("ruifm/gitlinker.nvim"),
 	{ src = gh("saecki/crates.nvim"), version = "stable" },
@@ -93,7 +93,7 @@ for _, name in ipairs({
 	"undotree",
 	"markdown-preview",
 	"gitsign",
-	"diffview",
+	"codediff",
 	"vim-fugitive",
 	"gitlinker",
 	"crates",
