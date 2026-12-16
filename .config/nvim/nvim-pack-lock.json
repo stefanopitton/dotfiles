@@ -10,6 +10,10 @@
       "src": "https://github.com/saghen/blink.cmp",
       "version": "1.0.0 - 2.0.0"
     },
+    "codediff.nvim": {
+      "rev": "5e9cbc13c5b542813a43217cb2d8d4cd30854899",
+      "src": "https://github.com/esmuellert/codediff.nvim"
+    },
     "conform.nvim": {
       "rev": "9d6f881a4047a51c7709223dcf24e967633c6523",
       "src": "https://github.com/stevearc/conform.nvim"
@@ -18,10 +22,6 @@
       "rev": "afcd1cc3eeceb5783676fc8464389b9216a29d05",
       "src": "https://github.com/saecki/crates.nvim",
       "version": "'stable'"
-    },
-    "diffview.nvim": {
-      "rev": "4516612fe98ff56ae0415a259ff6361a89419b0a",
-      "src": "https://github.com/sindrets/diffview.nvim"
     },
     "fidget.nvim": {
       "rev": "3f5475949679953af6d78654db29b944fa826e6a",
