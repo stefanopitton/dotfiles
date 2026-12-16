@@ -48,6 +48,9 @@ is available to review.
 - Preview: `gh pr view <n>` (description, checks, reviewers).
 - `<CR>`: `gh pr checkout <n>`, then open the whole PR diff (step 2).
   Stop with a message if the working tree has uncommitted changes.
+  If a worktree already has the PR branch, skip the checkout and open the diff
+  of that worktree. If that worktree is in the middle of a rebase, open
+  `CodeDiff pr <n>` instead.
 - `<C-o>`: open the PR in the browser.
 - The list shows all open PRs of the repository, not only those awaiting my
   review. Pass a high `--limit`, since `gh pr list` stops at 30 by default.
