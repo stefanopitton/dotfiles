@@ -12,12 +12,9 @@ alias ta='t attach-session -t'
 alias gp='git push'
 alias gpo='gp origin'
 alias gs='git status'
+# ${...} means that if $1 is set and not empty the -n "$1" is used, otherwise nothing.
 gl() {
-    if [ -n "$1" ]; then
-        git log --decorate --pretty=format:"%C(cyan)%h %C(white)- %C(red)%an%C(white), %C(blue)%ar %C(white) %C(white)%s" -n "$1"
-    else
-        git log --decorate --pretty=format:"%C(cyan)%h %C(white)- %C(red)%an%C(white), %C(blue)%ar %C(white) %C(white)%s"
-    fi
+    git log --pretty=format:"%C(cyan)%h %C(white)- %C(red)%an%C(white), %C(blue)%ar %C(white) %C(white)%s %C(auto)%d" ${1:+-n "$1"}
 }
 alias gcb='git checkout -b'
 alias gcm='git checkout main'
