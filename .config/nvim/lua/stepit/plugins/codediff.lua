@@ -51,7 +51,7 @@ map("n", "<leader>gc", function()
 end, { desc = "[G]itDiff [C]lose" })
 map("n", "<leader>gf", "<cmd>CodeDiff history %<cr>", { desc = "[G]itDiff [F]ile history" })
 
--- Both PR keymaps assume that the PR is checked out (`gh pr checkout <n>`).
+-- <leader>pd and <leader>pc assume that the PR is checked out, <leader>pl does it.
 
 ---Run a command and pass its output to `on_success`, or notify why it failed.
 ---@param cmd string[]
@@ -71,10 +71,9 @@ local function run(cmd, cwd, on_success)
 end
 
 ---Fetch the base branch of the current PR, then call `open` with it.
+---@param root string
 ---@param open fun(root: string, base: string)
-local function with_pr_base(open)
-	local root = vim.fs.root(0, ".git") or vim.fn.getcwd()
-
+local function with_pr_base(root, open)
 	run({ "gh", "pr", "view", "--json", "baseRefName", "--jq", ".baseRefName" }, root, function(base)
 		run({ "git", "fetch", "origin", base }, root, function()
 			open(root, "origin/" .. base)
@@ -82,13 +81,88 @@ local function with_pr_base(open)
 	end)
 end
 
-map("n", "<leader>pd", function()
-	with_pr_base(function(root, base)
+local function repo_root()
+	return vim.fs.root(0, ".git") or vim.fn.getcwd()
+end
+
+local function open_pr_diff(root)
+	with_pr_base(root, function(_, base)
 		vim.cmd.CodeDiff("--repo", root, base .. "...")
 	end)
+end
+
+map("n", "<leader>pd", function()
+	open_pr_diff(repo_root())
 end, { desc = "[G]it [P]R [D]iff" })
 map("n", "<leader>pc", function()
-	with_pr_base(function(root, base)
+	with_pr_base(repo_root(), function(root, base)
 		vim.cmd.CodeDiff("--repo", root, "history", base .. "..HEAD", "--reverse")
 	end)
 end, { desc = "[G]it [P]R [C]ommits" })
+
+local review_labels = {
+	APPROVED = "approved",
+	CHANGES_REQUESTED = "changes requested",
+	REVIEW_REQUIRED = "review required",
+}
+
+---Check out a PR and open its diff, unless there are uncommitted changes.
+local function checkout_pr(root, number)
+	run({ "git", "status", "--porcelain", "--untracked-files=no" }, root, function(changes)
+		if changes ~= "" then
+			return vim.notify("Commit or stash your changes before checking out a PR", vim.log.levels.WARN)
+		end
+
+		run({ "gh", "pr", "checkout", number }, root, function()
+			vim.cmd.checktime() -- Reload the buffers changed by the checkout.
+			open_pr_diff(root)
+		end)
+	end)
+end
+
+map("n", "<leader>pl", function()
+	local root = repo_root()
+	local list = {
+		"gh",
+		"pr",
+		"list",
+		"--limit",
+		"1000",
+		"--json",
+		"number,title,author,isDraft,reviewDecision",
+	}
+
+	run(list, root, function(stdout)
+		local entries = vim.tbl_map(function(pr)
+			local status = { review_labels[pr.reviewDecision] }
+			if pr.isDraft then
+				table.insert(status, 1, "draft")
+			end
+			return string.format("%d\t%s\t@%s\t%s", pr.number, pr.title, pr.author.login, table.concat(status, ", "))
+		end, vim.json.decode(stdout))
+
+		if #entries == 0 then
+			return vim.notify("No open pull requests")
+		end
+
+		local function number_of(selected)
+			return selected[1]:match("^%d+")
+		end
+
+		require("fzf-lua").fzf_exec(entries, {
+			prompt = "Pull requests> ",
+			cwd = root,
+			-- GH_FORCE_TTY keeps the formatted output, with checks and reviewers.
+			preview = "GH_FORCE_TTY=$FZF_PREVIEW_COLUMNS gh pr view {1}",
+			fzf_opts = { ["--delimiter"] = "\t", ["--tabstop"] = "4" },
+			actions = {
+				["default"] = function(selected)
+					checkout_pr(root, number_of(selected))
+				end,
+				["ctrl-o"] = function(selected)
+					run({ "gh", "pr", "view", number_of(selected), "--web" }, root, function() end)
+				end,
+			},
+		})
+	end)
+end, { desc = "[P]R [L]ist" })
