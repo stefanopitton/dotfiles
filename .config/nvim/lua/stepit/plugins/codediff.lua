@@ -70,11 +70,17 @@ local function run(cmd, cwd, on_success)
 	)
 end
 
+-- The security key waits for a touch without any prompt from a background command.
+local function notify_touch(action)
+	vim.notify(action .. ": touch your security key if it blinks")
+end
+
 ---Fetch the base branch of the current PR, then call `open` with it.
 ---@param root string
 ---@param open fun(root: string, base: string)
 local function with_pr_base(root, open)
 	run({ "gh", "pr", "view", "--json", "baseRefName", "--jq", ".baseRefName" }, root, function(base)
+		notify_touch("Fetching " .. base)
 		run({ "git", "fetch", "origin", base }, root, function()
 			open(root, "origin/" .. base)
 		end)
@@ -106,14 +112,66 @@ local review_labels = {
 	REVIEW_REQUIRED = "review required",
 }
 
----Check out a PR and open its diff, unless there are uncommitted changes.
-local function checkout_pr(root, number)
+---Whether the worktree at `path` is in the middle of rebasing `branch`.
+---Its HEAD is detached then, but Git still refuses to check the branch out elsewhere.
+local function is_rebasing(path, branch)
+	local out = vim.system({ "git", "rev-parse", "--absolute-git-dir" }, { cwd = path, text = true }):wait()
+	for _, dir in ipairs({ "rebase-merge", "rebase-apply" }) do
+		local file = io.open(vim.trim(out.stdout or "") .. "/" .. dir .. "/head-name")
+		if file then
+			local head = file:read("*l")
+			file:close()
+			return head == "refs/heads/" .. branch
+		end
+	end
+	return false
+end
+
+---Path of the worktree that holds `branch`, if any.
+---@param root string
+---@param branch string
+---@return string? path
+---@return boolean? rebasing
+local function worktree_of(root, branch)
+	local out = vim.system({ "git", "worktree", "list", "--porcelain" }, { cwd = root, text = true }):wait()
+	local path
+	for line in vim.gsplit(out.stdout or "", "\n") do
+		path = line:match("^worktree (.+)") or path
+		if line == "branch refs/heads/" .. branch then
+			return path, false
+		end
+		if line == "detached" and is_rebasing(path, branch) then
+			return path, true
+		end
+	end
+end
+
+---Open the diff of a PR, checking it out first if no worktree already has it.
+---@param root string
+---@param pr { number: integer, headRefName: string, isCrossRepository: boolean }
+local function review_pr(root, pr)
+	-- The branch of a fork can share its name with an unrelated local one.
+	local worktree, rebasing
+	if not pr.isCrossRepository then
+		worktree, rebasing = worktree_of(root, pr.headRefName)
+	end
+
+	if rebasing then
+		-- The worktree holds a half-rebased PR: show the one on the remote instead.
+		vim.notify("Rebase in progress in " .. worktree .. ", showing the PR without checkout")
+		notify_touch("Fetching #" .. pr.number)
+		return vim.cmd.CodeDiff("--repo", root, "pr", tostring(pr.number))
+	elseif worktree then
+		return open_pr_diff(worktree)
+	end
+
 	run({ "git", "status", "--porcelain", "--untracked-files=no" }, root, function(changes)
 		if changes ~= "" then
 			return vim.notify("Commit or stash your changes before checking out a PR", vim.log.levels.WARN)
 		end
 
-		run({ "gh", "pr", "checkout", number }, root, function()
+		notify_touch("Checking out #" .. pr.number)
+		run({ "gh", "pr", "checkout", tostring(pr.number) }, root, function()
 			vim.cmd.checktime() -- Reload the buffers changed by the checkout.
 			open_pr_diff(root)
 		end)
@@ -129,11 +187,13 @@ map("n", "<leader>pl", function()
 		"--limit",
 		"1000",
 		"--json",
-		"number,title,author,isDraft,reviewDecision",
+		"number,title,author,isDraft,reviewDecision,headRefName,isCrossRepository",
 	}
 
 	run(list, root, function(stdout)
+		local prs = {} -- By number, to look up the selected entry.
 		local entries = vim.tbl_map(function(pr)
+			prs[tostring(pr.number)] = pr
 			local status = { review_labels[pr.reviewDecision] }
 			if pr.isDraft then
 				table.insert(status, 1, "draft")
@@ -157,7 +217,7 @@ map("n", "<leader>pl", function()
 			fzf_opts = { ["--delimiter"] = "\t", ["--tabstop"] = "4" },
 			actions = {
 				["default"] = function(selected)
-					checkout_pr(root, number_of(selected))
+					review_pr(root, prs[number_of(selected)])
 				end,
 				["ctrl-o"] = function(selected)
 					run({ "gh", "pr", "view", number_of(selected), "--web" }, root, function() end)
