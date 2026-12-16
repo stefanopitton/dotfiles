@@ -70,11 +70,17 @@ local function run(cmd, cwd, on_success)
 	)
 end
 
+-- The security key waits for a touch without any prompt from a background command.
+local function notify_touch(action)
+	vim.notify(action .. ": touch your security key if it blinks")
+end
+
 ---Fetch the base branch of the current PR, then call `open` with it.
 ---@param root string
 ---@param open fun(root: string, base: string)
 local function with_pr_base(root, open)
 	run({ "gh", "pr", "view", "--json", "baseRefName", "--jq", ".baseRefName" }, root, function(base)
+		notify_touch("Fetching " .. base)
 		run({ "git", "fetch", "origin", base }, root, function()
 			open(root, "origin/" .. base)
 		end)
@@ -113,7 +119,8 @@ local function checkout_pr(root, number)
 			return vim.notify("Commit or stash your changes before checking out a PR", vim.log.levels.WARN)
 		end
 
-		run({ "gh", "pr", "checkout", number }, root, function()
+		notify_touch("Checking out #" .. pr.number)
+		run({ "gh", "pr", "checkout", tostring(pr.number) }, root, function()
 			vim.cmd.checktime() -- Reload the buffers changed by the checkout.
 			open_pr_diff(root)
 		end)
