@@ -4,9 +4,44 @@ require("codediff").setup({
 		width = 35,
 		icons = { folder_closed = "", folder_open = "" },
 	},
+	-- Diff view behavior
+	diff = {
+		original_position = "right", -- Position of original (old) content: "left" or "right"
+	},
 	history = {
 		view_mode = "tree",
 	},
+})
+
+-- 'scrolloff' makes the bound panes scroll each other's cursor, which jumps over many
+-- lines when one side has fillers. Drop it in the diff windows only.
+local scrolloff_group = vim.api.nvim_create_augroup("stepit_codediff_scrolloff", { clear = true })
+vim.api.nvim_create_autocmd("User", {
+	group = scrolloff_group,
+	pattern = "CodeDiffRender",
+	callback = function(args)
+		for _, buf in ipairs({ args.data.original_bufnr, args.data.modified_bufnr }) do
+			for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+				if vim.api.nvim_win_get_tabpage(win) == args.data.tabpage then
+					vim.wo[win].scrolloff = 0
+				end
+			end
+		end
+	end,
+})
+vim.api.nvim_create_autocmd("User", {
+	group = scrolloff_group,
+	pattern = "CodeDiffClose",
+	callback = function(args)
+		-- The windows can be reused for normal buffers: give them the global value back.
+		for _, win in ipairs(vim.api.nvim_tabpage_list_wins(args.data.tabpage)) do
+			if vim.w[win].codediff_restore then
+				vim.api.nvim_win_call(win, function()
+					vim.cmd.setlocal("scrolloff<")
+				end)
+			end
+		end
+	end,
 })
 
 local map = vim.keymap.set
