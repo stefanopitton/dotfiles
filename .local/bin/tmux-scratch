@@ -1,0 +1,43 @@
+#!/bin/sh
+#
+# tmux-scratch — Attach to the scratch tmux session of the current project.
+# The session belongs to the main worktree of the repository, and every
+# worktree gets its own window in it. Outside a repository the current
+# directory is the project. Sessions and windows are created on first use.
+#
+# Example:
+#   bind-key t display-popup -E -w 80% -h 80% -d "#{pane_current_path}" "~/.local/bin/tmux-scratch"
+
+set -eu
+
+dir="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+if [ -n "$common" ]; then
+    main="$(dirname "$common")" # The main worktree holds the shared .git directory.
+else
+    main="$dir"
+fi
+
+# Dots and colons are not allowed in session names. The hash tells apart
+# projects that share a name.
+name="$(basename "$main" | tr './:' '___')"
+hash="$(printf '%s' "$main" | shasum | cut -c1-6)"
+session="scratch-$name-$hash"
+window="$(basename "$dir" | tr './:' '___')"
+
+if tmux has-session -t "=$session" 2>/dev/null; then
+    # Windows are matched by directory, so renaming them is safe.
+    wid="$(tmux list-windows -t "=$session" -F '#{@scratch_dir}	#{window_id}' |
+        awk -F'\t' -v d="$dir" '$1 == d { print $2; exit }')"
+    if [ -z "$wid" ]; then
+        wid="$(tmux new-window -d -P -F '#{window_id}' -t "=$session:" -n "$window" -c "$dir")"
+        tmux set-option -w -t "$wid" @scratch_dir "$dir"
+    fi
+else
+    wid="$(tmux new-session -d -P -F '#{window_id}' -s "$session" -n "$window" -c "$dir")"
+    tmux set-option -w -t "$wid" @scratch_dir "$dir"
+fi
+
+tmux select-window -t "$wid"
+unset TMUX # Allow attaching from inside the popup, which runs within tmux.
+exec tmux attach-session -t "=$session"
